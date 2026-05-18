@@ -256,15 +256,52 @@ class StayWestSearchAgent(SearchAgent):
 
 def manhattanHeuristic(position, problem, info={}):
     "The Manhattan distance heuristic for a PositionSearchProblem"
+    # print(1111111)
     xy1 = position
     xy2 = problem.goal
     return abs(xy1[0] - xy2[0]) + abs(xy1[1] - xy2[1])
+
 
 def euclideanHeuristic(position, problem, info={}):
     "The Euclidean distance heuristic for a PositionSearchProblem"
     xy1 = position
     xy2 = problem.goal
     return ( (xy1[0] - xy2[0]) ** 2 + (xy1[1] - xy2[1]) ** 2 ) ** 0.5
+
+def weightedManhattanHeuristic(position, problem, info={}):
+    x1, y1 = position
+    x2, y2 = problem.goal
+    return 2 * (abs(x1 - x2) + abs(y1 - y2))
+
+def weightedEuclideanHeuristic(position, problem, info={}):
+    x1, y1 = position
+    x2, y2 = problem.goal
+    return 2.0 * (((x1 - x2)**2 + (y1 - y2)**2) ** 0.5)
+
+def manhattanPlusBiasHeuristic(position, problem, info={}):
+    x1, y1 = position
+    x2, y2 = problem.goal
+    return abs(x1 - x2) + abs(y1 - y2) + 10
+
+def squaredManhattanHeuristic(position, problem, info={}):
+    x1, y1 = position
+    x2, y2 = problem.goal
+    d = abs(x1 - x2) + abs(y1 - y2)
+    return d * d
+
+def directionalWeightedHeuristic(position, problem, info={}):
+    x1, y1 = position
+    x2, y2 = problem.goal
+    dx = abs(x1 - x2)
+    dy = abs(y1 - y2)
+    return dx * 3 + dy * 1
+
+def dynamicWeightedManhattan(position, problem, info={}):
+    x1, y1 = position
+    x2, y2 = problem.goal
+    d = abs(x1 - x2) + abs(y1 - y2)
+    weight = 1 + d * 0.1
+    return weight * d
 
 #####################################################
 # This portion is incomplete.  Time to write code!  #

@@ -4,7 +4,7 @@
 # educational purposes provided that (1) you do not distribute or publish
 # solutions, (2) you retain this notice, and (3) you provide clear
 # attribution to UC Berkeley, including a link to http://ai.berkeley.edu.
-#
+# 
 # Attribution Information: The Pacman AI projects were developed at UC Berkeley.
 # The core projects and autograders were primarily created by John DeNero
 # (denero@cs.berkeley.edu) and Dan Klein (klein@cs.berkeley.edu).
@@ -70,98 +70,34 @@ def tinyMazeSearch(problem):
     from game import Directions
     s = Directions.SOUTH
     w = Directions.WEST
-    return [s, s, w, s, w, w, s, w]
-
+    return  [s, s, w, s, w, w, s, w]
 
 def depthFirstSearch(problem: SearchProblem):
     """
-    Search the deepest nodes in the search tree first (Q1).
+    Search the deepest nodes in the search tree first.
 
-    Graph-search DFS: avoids re-expanding already-visited states.
-    Uses a Stack whose items are (state, actions_so_far).
-    Returns a list of actions leading from start to goal.
+    Your search algorithm needs to return a list of actions that reaches the
+    goal. Make sure to implement a graph search algorithm.
+
+    To get started, you might want to try some of these simple commands to
+    understand the search problem that is being passed in:
+
+    print("Start:", problem.getStartState())
+    print("Is the start a goal?", problem.isGoalState(problem.getStartState()))
+    print("Start's successors:", problem.getSuccessors(problem.getStartState()))
     """
-    stack = util.Stack()
-    start = problem.getStartState()
-    stack.push((start, []))  
-    visited = set()
-
-    while not stack.isEmpty():
-        state, actions = stack.pop()
-
-        if state in visited:
-            continue
-        visited.add(state)
-
-        if problem.isGoalState(state):
-            return actions
-
-        for successor, action, stepCost in problem.getSuccessors(state):
-            if successor not in visited:
-                stack.push((successor, actions + [action]))
-
-    return []  
-
+    "*** YOUR CODE HERE ***"
+    util.raiseNotDefined()
 
 def breadthFirstSearch(problem: SearchProblem):
-    """
-    Search the shallowest nodes in the search tree first (Q2).
-
-    Graph-search BFS: guarantees the shortest path (in terms of number of
-    actions) when all step costs are equal.
-    Uses a Queue whose items are (state, actions_so_far).
-    """
-    queue = util.Queue()
-    start = problem.getStartState()
-    queue.push((start, []))
-    visited = set()
-    visited.add(start)  
-
-    while not queue.isEmpty():
-        state, actions = queue.pop()
-
-        if problem.isGoalState(state):
-            return actions
-
-        for successor, action, stepCost in problem.getSuccessors(state):
-            if successor not in visited:
-                visited.add(successor)
-                queue.push((successor, actions + [action]))
-
-    return []
-
+    """Search the shallowest nodes in the search tree first."""
+    "*** YOUR CODE HERE ***"
+    util.raiseNotDefined()
 
 def uniformCostSearch(problem: SearchProblem):
-    """
-    Search the node of least total cost first (Q3).
-
-    UCS expands nodes in order of accumulated path cost g(n).
-    Uses a PriorityQueue whose items are (state, actions, cost),
-    prioritised by cost.
-    """
-    pq = util.PriorityQueue()
-    start = problem.getStartState()
-    pq.push((start, [], 0), 0)   
-    visited = {}
-
-    while not pq.isEmpty():
-        state, actions, cost = pq.pop()
-
-        
-        if state in visited and visited[state] <= cost:
-            continue
-        visited[state] = cost
-
-        if problem.isGoalState(state):
-            return actions
-
-        for successor, action, stepCost in problem.getSuccessors(state):
-            newCost = cost + stepCost
-            if successor not in visited or visited[successor] > newCost:
-                pq.push((successor, actions + [action], newCost), newCost)
-
-    return []
-
+    """Search the node of least total cost first."""
+    "*** YOUR CODE HERE ***"
+    util.raiseNotDefined()
 
 def nullHeuristic(state, problem=None):
     """
@@ -170,43 +106,39 @@ def nullHeuristic(state, problem=None):
     """
     return 0
 
-
 def aStarSearch(problem: SearchProblem, heuristic=nullHeuristic):
-    """
-    Search the node that has the lowest combined cost and heuristic first (Q4).
-
-    A* expands nodes in order of f(n) = g(n) + h(n), where:
-      g(n) = accumulated path cost from start to n
-      h(n) = heuristic estimate of cost from n to goal
-
-    With an admissible (and consistent) heuristic, A* finds the optimal path
-    while expanding fewer nodes than UCS by pruning away costly directions
-    early via the heuristic guidance.
-    """
-    pq = util.PriorityQueue()
+    """Search the node that has the lowest combined cost and heuristic first."""
     start = problem.getStartState()
-    h_start = heuristic(start, problem)
-    pq.push((start, [], 0), h_start)  
-    visited = {}  
+    pq = util.PriorityQueue()
+    pq.push((start, [], 0), heuristic(start, problem))
+    # print((start, [], 0), heuristic(start, problem))
+    # heuristic(pos, problem): return HERISTIC DISTANCE from position to END goal
+    best_cost_res = {start: 0}
+    # print(start)
+    # print(problem.getSuccessors(start))
 
     while not pq.isEmpty():
-        state, actions, g_cost = pq.pop()
+        a = pq.pop()
+        # print(a)
+        state, path, cost_so_far = a
 
-        if state in visited and visited[state] <= g_cost:
+        if cost_so_far > best_cost_res.get(state, float('inf')):
             continue
-        visited[state] = g_cost
 
         if problem.isGoalState(state):
-            return actions
-
-        for successor, action, stepCost in problem.getSuccessors(state):
-            new_g = g_cost + stepCost
-            if successor not in visited or visited[successor] > new_g:
-                h = heuristic(successor, problem)
-                pq.push((successor, actions + [action], new_g), new_g + h)
+            return path
+        # print(problem.getSuccessors(state))
+        for successor, action, step_cost in problem.getSuccessors(state):
+            # print(state, ": ", step_cost)
+            # print(successor, action, step_cost)
+            # step_cost == 1 (always)
+            new_cost = cost_so_far + step_cost
+            if new_cost < best_cost_res.get(successor, float('inf')):
+                best_cost_res[successor] = new_cost
+                priority = new_cost + heuristic(successor, problem)
+                pq.push((successor, path + [action], new_cost), priority)
 
     return []
-
 
 # Abbreviations
 bfs = breadthFirstSearch
